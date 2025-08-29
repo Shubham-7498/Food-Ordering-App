@@ -1,6 +1,7 @@
 import { SplashScreen, Stack } from "expo-router";
 import {useFonts} from "expo-font";
 import { useEffect } from "react";
+import { AuthProvider } from "@/context/AuthContext";
 
 import "./global.css"
 
@@ -18,5 +19,9 @@ export default function RootLayout() {
     if(fontsLoaded) SplashScreen.hideAsync();
   },[fontsLoaded, error]);
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AuthProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AuthProvider>
+  );
 }
