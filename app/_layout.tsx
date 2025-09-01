@@ -1,6 +1,6 @@
 import {SplashScreen, Stack} from "expo-router";
 import { useFonts } from 'expo-font';
-import { useEffect} from "react";
+import { useEffect, useState } from "react";
 
 import './global.css';
 import * as Sentry from '@sentry/react-native';
@@ -23,6 +23,7 @@ Sentry.init({
 
 export default Sentry.wrap(function RootLayout() {
   const { isLoading, fetchAuthenticatedUser } = useAuthStore();
+  const [authInitialized, setAuthInitialized] = useState(false);
 
   const [fontsLoaded, error] = useFonts({
     "QuickSand-Bold": require('../assets/fonts/Quicksand-Bold.ttf'),
@@ -38,10 +39,16 @@ export default Sentry.wrap(function RootLayout() {
   }, [fontsLoaded, error]);
 
   useEffect(() => {
-    fetchAuthenticatedUser()
-  }, []);
+    if (!authInitialized) {
+      fetchAuthenticatedUser().finally(() => {
+        setAuthInitialized(true);
+      });
+    }
+  }, [authInitialized, fetchAuthenticatedUser]);
 
-  if(!fontsLoaded || isLoading) return null;
+  if(!fontsLoaded || !authInitialized) {
+    return null; // Keep splash screen visible while loading
+  }
 
   return <Stack screenOptions={{ headerShown: false }} />;
 });
